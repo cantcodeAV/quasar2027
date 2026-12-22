@@ -1,0 +1,21 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run VeriPlace",
+      "type": "shell",
+      "windows": {
+        "command": "..\\..\\run.bat"
+      },
+      "command": "uv run --python 3.12 --no-default-groups --group local python -m app.scripts.run_local",
+      "options": {
+        "cwd": "${workspaceFolder}/apps/api"
+      },
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    }
+  ]
+}
