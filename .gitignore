@@ -10,4 +10,7 @@ __pycache__/
 node_modules/
 .next/
 .local/
-apps/web/prebuilt/
+
+# run.bat serves this built website, so it is committed with the packages it needs.
+!apps/web/prebuilt/.next/
+!apps/web/prebuilt/**/node_modules/

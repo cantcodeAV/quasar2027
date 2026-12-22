@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/faculty/layout,_N_T_/faculty/page,_N_T_/faculty"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/c0fcb62e0de147093e9a8a355baed3f37162905336a4a5d7a80f6bd030ffac4a/$/faculty",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/faculty/page"
+    },
+    "isFallback": false
+  }
+}
