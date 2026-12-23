@@ -11,7 +11,7 @@ import { request, type Schemas } from "@/lib/api";
 import { clock, formatDate } from "@/lib/format";
 import { useAction, useApi, useCountdown, useDebounced, useQuery } from "@/lib/hooks";
 
-const CodeEditor = dynamic(() => import("@/components/code-editor"), { ssr: false, loading: () => <div className="h-[22rem] animate-pulse rounded-lg bg-line" /> });
+const CodeEditor = dynamic(() => import("@/components/code-editor"), { ssr: false, loading: () => <div className="h-[22rem] animate-pulse rounded-lg bg-paper" /> });
 type Challenge = Schemas["ChallengeOut"];
 type Skill = Schemas["SkillOption"];
 const names = { sql: "SQL", python: "Python", javascript: "JavaScript" };
@@ -146,15 +146,15 @@ function Sandbox({ initial, onRestart }: { initial: Challenge; onRestart: () => 
       <header className="mb-4 flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">{c.skill}{c.is_delta_check && " renewal"}</h1>
         <ol aria-label="Steps" className="flex gap-5">{["Task", "Code", "Defend"].map((name, i) => <li key={name} aria-current={i + 1 === step ? "step" : undefined} className={i + 1 === step ? "font-semibold text-ink" : "text-muted"}>{i + 1}. {name}</li>)}</ol>
-        <p className={`flex items-center gap-2 font-mono text-xl ${left !== null && left <= 60 ? "text-warn" : ""}`}><Clock aria-hidden className="size-5" /><span className="sr-only">Time left</span><span data-testid="timer">{left === null ? "--:--" : clock(left)}</span></p>
+        <p className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-lg font-semibold tabular-nums ${left !== null && left <= 60 ? "border-warn/30 bg-warn-soft text-warn" : "border-line bg-card text-ink"}`}><Clock aria-hidden className="size-4" /><span className="sr-only">Time left</span><span data-testid="timer">{left === null ? "--:--" : clock(left)}</span></p>
       </header>
       <div className="grid gap-4 lg:grid-cols-[35fr_65fr]">
         <Card title="Task" className="self-start">
           <p className="whitespace-pre-line">{c.task}</p>
           <h3 className="mt-5 font-medium">Example input</h3>
-          <pre tabIndex={0} className="mt-2 max-h-56 overflow-auto rounded-lg bg-canvas p-3 font-mono text-xs">{c.sample_input}</pre>
-          <h3 className="mt-4 font-medium">Expected result</h3>
-          <pre tabIndex={0} className="mt-2 max-h-40 overflow-auto rounded-lg bg-canvas p-3 font-mono text-xs">{c.sample_expected}</pre>
+          <pre tabIndex={0} className="mt-2 max-h-56 overflow-auto rounded-lg border border-line bg-canvas p-3 text-xs tabular-nums">{c.sample_input}</pre>
+          <h3 className="mt-4 text-xs font-semibold text-ink">Expected result</h3>
+          <pre tabIndex={0} className="mt-2 max-h-40 overflow-auto rounded-lg border border-line bg-canvas p-3 text-xs tabular-nums">{c.sample_expected}</pre>
           <p className="mt-4 text-muted">{c.tracking_allowed ? "Typed and pasted character counts are recorded, as you agreed. They never change your result." : "No typing signals are collected."}</p>
         </Card>
         <div className="min-w-0 space-y-4">
@@ -172,7 +172,7 @@ function Sandbox({ initial, onRestart }: { initial: Challenge; onRestart: () => 
             <>
               {initial.tracking_allowed && !signals ? <Skeleton rows={2} /> : <CodeEditor value={code} onChange={setCode} language={c.language} label={`${c.skill} code`} extra={signals?.extension} />}
               <Card title="Test results" aside={<span role="status" className={saveFailed ? "text-warn" : "text-muted"}>{saveFailed ? "Not saved. Your next change tries again" : code === savedCode ? "Saved" : "Saving"}</span>}>
-                {c.tests?.length ? <ul className="space-y-2">{c.tests.map((t) => <li key={t.name} className="flex gap-2">{t.passed ? <CheckCircle2 aria-hidden className="size-4 shrink-0 text-pass" /> : <XCircle aria-hidden className="size-4 shrink-0 text-[#F87171]" />}<div className="min-w-0"><p>{t.name}: {t.passed ? "passed" : "failed"}</p>{t.detail && <p className="break-words font-mono text-xs text-muted">{t.detail}</p>}</div></li>)}</ul> : <p className="text-muted">Run your code on the example to see the result.</p>}
+                {c.tests?.length ? <ul className="space-y-2">{c.tests.map((t) => <li key={t.name} className="flex gap-2">{t.passed ? <CheckCircle2 aria-hidden className="size-4 shrink-0 text-pass" /> : <XCircle aria-hidden className="size-4 shrink-0 text-fail" />}<div className="min-w-0"><p>{t.name}: {t.passed ? "passed" : "failed"}</p>{t.detail && <p className="break-words text-xs tabular-nums text-muted">{t.detail}</p>}</div></li>)}</ul> : <p className="text-xs text-muted">Run your code on the example to see the result.</p>}
                 {c.message && <p className="mt-3">{c.message}</p>}
                 <FormError message={error} />
               </Card>
@@ -193,7 +193,7 @@ function Outcome({ c, onRestart }: { c: Challenge; onRestart: () => void }) {
   const passed = c.status === "PASSED";
   return (
     <div className="card mx-auto mt-8 max-w-xl text-center" role="status">
-      {passed ? <CheckCircle2 aria-hidden className="mx-auto size-8 text-pass" /> : <XCircle aria-hidden className="mx-auto size-8 text-[#F87171]" />}
+      {passed ? <CheckCircle2 aria-hidden className="mx-auto size-8 text-pass" /> : <XCircle aria-hidden className="mx-auto size-8 text-fail" />}
       <h1 className="mt-3 text-2xl font-semibold">{passed ? `${c.skill} is verified` : c.status === "EXPIRED" ? "Time ran out" : "Not verified this time"}</h1>
       <p className="mt-2 text-muted">{passed ? `Your signed credential is ready${c.skill_result?.expires_at ? ` and valid to ${formatDate(c.skill_result.expires_at)}` : ""}.` : c.message ?? "You can start a new challenge now."}</p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">

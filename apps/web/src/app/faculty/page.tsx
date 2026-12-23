@@ -24,10 +24,10 @@ export default function Faculty() {
               <p className="text-muted">{i.branch}, {i.kind === "FACULTY_COSIGN" ? "project, design or lab work" : words(i.kind).toLowerCase()}</p>
               <p className="mt-2">{i.note}</p>
               {/^https?:/.test(i.uri) && <a href={i.uri} target="_blank" rel="noopener noreferrer" className="link mt-3 inline-flex items-center gap-1.5 break-all">{i.uri} <ExternalLink aria-label="opens in a new tab" className="size-4 shrink-0" /></a>}
-              <div className="mt-4 flex gap-3"><Button onClick={() => ask(i, true)}>Co-sign</Button><Button onClick={() => ask(i, false)}>Return</Button></div>
+              <div className="mt-4 flex gap-2.5"><Button primary onClick={() => ask(i, true)}>Co-sign</Button><Button onClick={() => ask(i, false)}>Return</Button></div>
             </Card>
           ))}</div>
-        ) : <EmptyState title="Nothing is waiting for you">New student work appears here when it is sent.</EmptyState>}
+        ) : <EmptyState title="Nothing is waiting for you" art="check">New student work appears here when it is sent for co-sign.</EmptyState>}
       </Load>
       <NoteDialog open={!!asking} onClose={() => setAsking(undefined)} busy={busy} error={error} title={asking ? `${asking.approve ? "Co-sign" : "Return"} ${asking.item.skill} for ${asking.item.student_name}?` : ""} confirm={asking?.approve ? "Co-sign" : "Return"}
         onConfirm={(note) => run(async () => { const out = await request<Schemas["Message"]>("/verify/faculty-cosign", { body: { evidence_id: asking!.item.evidence_id, approve: asking!.approve, note } }); setAsking(undefined); setMessage(out.message); state.reload(); })} />

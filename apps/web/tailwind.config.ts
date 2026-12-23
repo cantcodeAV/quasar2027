@@ -5,21 +5,29 @@ export default {
   theme: {
     extend: {
       colors: {
-        canvas: "#0B1120",
-        card: "#111827",
-        line: "#1F2937",
-        edge: "#4B5563", // control borders: 3:1 against the canvas is met with text labels
-        ink: "#F9FAFB",
-        muted: "#9CA3AF",
-        brand: "#F59E0B",
-        pass: "#10B981",
-        fail: "#EF4444",
-        warn: "#FB923C",
-        info: "#38BDF8",
+        canvas: "#F6F5F1",       // warm editorial paper
+        paper: "#EFECE5",        // sidebar & tinted editorial surface
+        card: "#FFFFFF",         // crisp flat card
+        line: "#E3E0D8",         // hairline borders & dividers
+        edge: "#CBC6B8",         // control borders (clear contrast on paper/white)
+        ink: "#14161A",          // deep charcoal ink
+        muted: "#5F5C54",        // warm readable secondary text
+        subtle: "#7A766D",       // metadata & axis labels
+        brand: "#B85D0E",        // burnt ochre primary accent
+        "brand-dark": "#9A4D0B", // ochre hover
+        "brand-soft": "#F9EFE5", // soft ochre wash
+        pass: "#166534",         // deep ledger green
+        "pass-soft": "#E8F2EC",  // soft ledger wash
+        fail: "#9F2D20",         // muted brick red
+        "fail-soft": "#F9ECEA",  // soft brick wash
+        warn: "#A8540D",         // warm amber warning
+        "warn-soft": "#FBF1E3",  // soft amber wash
+        info: "#1E4E68",         // slate registrar teal-blue
+        "info-soft": "#EBF2F6",  // soft registrar wash
       },
       fontFamily: {
         sans: ["Inter Variable", "system-ui", "sans-serif"],
-        mono: ["JetBrains Mono Variable", "ui-monospace", "monospace"],
+        mono: ["Inter Variable", "system-ui", "sans-serif"],
       },
     },
   },

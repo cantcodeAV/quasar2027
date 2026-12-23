@@ -26,7 +26,7 @@ export default function Shortlist() {
               <p className="text-muted">{r.drive.replace(" - ", ", ")}, added {formatDate(r.created_at)}</p>
               {r.email && <p className="mt-1"><a className="link" href={`mailto:${r.email}`}>{r.email}</a></p>}
               <p className="mt-2">{r.candidate.branch}, CGPA {r.candidate.cgpa_band}. Verified: {r.candidate.skills.map((s) => s.skill).join(", ") || "none now"}</p>
-              <div className="mt-4">{r.feedback_given ? <span className="text-muted">Feedback sent</span> : <Button onClick={() => { clear(); setMessage(undefined); setOpen(r); }}>Give feedback</Button>}</div>
+              <div className="mt-4">{r.feedback_given ? <span className="tag-muted">Feedback sent</span> : <Button primary onClick={() => { clear(); setMessage(undefined); setOpen(r); }}>Give feedback</Button>}</div>
             </Card>
           ))}</div>
         ) : <EmptyState title="Nobody is shortlisted yet"><Link href="/recruiter" className="link">Find candidates</Link></EmptyState>}
@@ -44,7 +44,7 @@ export default function Shortlist() {
         }}>
           <Field label="Outcome">{(id) => <select id={id} name="outcome" className="field"><option value="SHORTLISTED">Still in process</option><option value="OFFERED">Offered</option><option value="REJECTED">Not selected</option></select>}</Field>
           <Field label="Rating">{(id) => <select id={id} name="rating" defaultValue="3" className="field"><option value="5">5, excellent</option><option value="4">4</option><option value="3">3, as expected</option><option value="2">2</option><option value="1">1, poor</option></select>}</Field>
-          <fieldset className="mt-4"><legend className="mb-2 font-medium">Gaps you noticed (up to five)</legend><div className="grid max-h-40 grid-cols-2 gap-1 overflow-y-auto">{skills.data?.map((s) => <label key={s.name} className="flex min-h-8 items-center gap-2"><input type="checkbox" name="gap" value={s.name} className="size-4 accent-[#38BDF8]" />{s.name}</label>)}</div></fieldset>
+          <fieldset className="mt-4"><legend className="mb-2 text-xs font-medium text-ink">Gaps you noticed (up to five)</legend><div className="grid max-h-40 grid-cols-2 gap-1 overflow-y-auto">{skills.data?.map((s) => <label key={s.name} className="flex min-h-8 items-center gap-2 text-sm"><input type="checkbox" name="gap" value={s.name} className="size-4 accent-[#B85D0E]" />{s.name}</label>)}</div></fieldset>
           <Field label="Comment (optional)" hint="The placement office can read this.">{(id) => <textarea id={id} name="comment" rows={3} maxLength={1000} className="field" />}</Field>
           <FormError message={error} />
           <div className="mt-6 flex justify-end gap-3"><Button onClick={() => setOpen(undefined)}>Cancel</Button><Button primary busy={busy} type="submit">Send feedback</Button></div>

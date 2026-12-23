@@ -84,8 +84,8 @@ function Simulator({ drive, skills, reload }: { drive: Schemas["DriveDetail"]; s
           {sim.error ? <ErrorState message={sim.error.message} retry={sim.reload} /> : !result ? <Skeleton rows={3} /> : <Result result={result} stale={stale} />}
         </div>
       </div>
-      <div className="sticky bottom-0 z-10 -mx-4 mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-line bg-canvas px-4 py-3 md:-mx-6 md:px-6">
-        <div className="mr-auto" aria-live="polite">{draft.error ? <span className="text-[#F87171]">{draft.error}</span> : draftSaved ? <span className="text-pass">Draft saved. Nothing is live yet.</span> : over ? "This drive is over, so its rule is locked." : stale ? <span className="flex items-center gap-2 text-muted"><Spinner label="Updating" /> Updating</span> : null}</div>
+      <div className="sticky bottom-0 z-10 -mx-4 mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-line bg-canvas/95 px-4 py-3 backdrop-blur-sm md:-mx-6 md:px-6">
+        <div className="mr-auto text-xs" aria-live="polite">{draft.error ? <span className="font-medium text-fail">{draft.error}</span> : draftSaved ? <span className="font-medium text-pass">Draft saved. Nothing is live yet.</span> : over ? <span className="text-muted">This drive is over, so its rule is locked.</span> : stale ? <span className="flex items-center gap-2 text-muted"><Spinner label="Updating" /> Updating</span> : null}</div>
         <Button busy={draft.busy} disabled={over} onClick={() => draft.run(async () => { await request("/eligibility/draft", { body }); setDraftSaved(true); })}>Save draft</Button>
         <Button primary disabled={over || stale || !result || !!sim.error} onClick={() => { publish.clear(); setConfirming(true); }}>Publish rule</Button>
       </div>
@@ -121,9 +121,9 @@ function Result({ result, stale }: { result: Schemas["SimulationOut"]; stale: bo
     <div className={`space-y-6 transition-opacity ${stale ? "opacity-60" : ""}`}>
       <Card>
         <dl className="grid gap-6 sm:grid-cols-3">
-          <div><dt className="text-muted">Qualified</dt><dd className="text-3xl font-semibold" data-testid="qualified">{result.qualified_count}</dd><dd className="text-muted">of {result.total}</dd></div>
-          <div><dt className="text-muted">Excluded</dt><dd className="text-3xl font-semibold">{result.excluded_count}</dd><dd className="text-muted">{result.blocked_by_offer_policy} by offer policy</dd></div>
-          <div><dt className="text-muted">Fairness ratio</dt><dd className="text-3xl font-semibold" data-testid="ratio">{fairness.min_impact_ratio?.toFixed(2) ?? "Undefined"}</dd><dd data-testid="fairness"><StatusPill status={fairness.status} /></dd></div>
+          <div><dt className="text-xs font-medium text-muted">Qualified</dt><dd className="mt-1 text-3xl font-semibold tabular-nums text-pass" data-testid="qualified">{result.qualified_count}</dd><dd className="text-xs text-muted">of {result.total}</dd></div>
+          <div><dt className="text-xs font-medium text-muted">Excluded</dt><dd className="mt-1 text-3xl font-semibold tabular-nums text-ink">{result.excluded_count}</dd><dd className="text-xs text-muted">{result.blocked_by_offer_policy} by offer policy</dd></div>
+          <div><dt className="text-xs font-medium text-muted">Fairness ratio</dt><dd className={`mt-1 text-3xl font-semibold tabular-nums ${fairness.status === "FAIL" ? "text-fail" : fairness.status === "PASS" ? "text-pass" : "text-ink"}`} data-testid="ratio">{fairness.min_impact_ratio?.toFixed(2) ?? "Undefined"}</dd><dd className="mt-1" data-testid="fairness"><StatusPill status={fairness.status} /></dd></div>
         </dl>
         {fairness.status === "FAIL" && <p className="mt-4 border-t border-line pt-4">At least one group qualifies at less than 80% of the rate of the best-placed group. Lower a cutoff, or give a written reason when you publish.</p>}
       </Card>
@@ -136,7 +136,7 @@ function Result({ result, stale }: { result: Schemas["SimulationOut"]; stale: bo
                 {data.groups.map((g) => (
                   <li key={g.group}>
                     <div className="flex justify-between"><span>{g.group}</span><span className="tabular-nums text-muted">{percent(g.rate)} ({g.qualified} of {g.total})</span></div>
-                    <div aria-hidden className="mt-1 h-1.5 rounded bg-line"><div className="h-full rounded bg-info" style={{ width: percent(g.rate) }} /></div>
+                    <div aria-hidden className="mt-1 h-2 overflow-hidden rounded-full bg-paper"><div className={`h-full rounded-full ${data.status === "FAIL" ? "bg-fail" : "bg-pass"}`} style={{ width: percent(g.rate) }} /></div>
                     {!g.counted && <p className="text-xs text-warn">Fewer than 5 students, so not counted</p>}
                   </li>
                 ))}
@@ -149,7 +149,7 @@ function Result({ result, stale }: { result: Schemas["SimulationOut"]; stale: bo
         {result.exclusion_reasons.length ? (
           <>
             <ul className="space-y-2">{result.exclusion_reasons.slice(0, 8).map((r) => <li key={r.reason} className="flex justify-between gap-4"><span>{r.reason.replace("BLOCKED_BY_OFFER_POLICY: ", "Offer policy: ")}</span><span className="shrink-0 tabular-nums text-muted">{r.count} student{r.count !== 1 && "s"}</span></li>)}</ul>
-            <details className="mt-4"><summary className="text-info">Show the first {result.excluded_sample.length} students</summary>
+            <details className="mt-4"><summary className="text-xs font-medium text-info hover:text-brand">Show the first {result.excluded_sample.length} students</summary>
               <ul className="mt-3 max-h-72 divide-y divide-line overflow-y-auto">{result.excluded_sample.map((s) => <li key={s.student_id} className="py-2"><span className="font-medium">{s.name}</span> <span className="text-muted">({s.branch})</span><p className="text-muted">{s.reasons.join("; ")}</p></li>)}</ul>
             </details>
           </>

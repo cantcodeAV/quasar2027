@@ -23,7 +23,7 @@ export default function Search() {
   const drive = drives.data?.find((d) => d.id === query.drive) ?? drives.data?.[0];
   const open = state.data?.items.find((c) => c.candidate_id === query.candidate);
   const shortlist = (c: Candidate) => { setAdding(c.candidate_id); setMessage(undefined); void run(async () => { setMessage((await request<Schemas["Message"]>("/recruiters/shortlist", { body: { candidate_id: c.candidate_id, drive_id: drive!.id } })).message); state.reload(); }); };
-  const action = (c: Candidate) => c.shortlisted ? <StatusPill status="SHORTLISTED" /> : <Button busy={busy && adding === c.candidate_id} disabled={busy || !drive} onClick={() => shortlist(c)}>Shortlist</Button>;
+  const action = (c: Candidate) => c.shortlisted ? <StatusPill status="SHORTLISTED" /> : <Button primary busy={busy && adding === c.candidate_id} disabled={busy || !drive} onClick={() => shortlist(c)} className="min-h-8 px-3 py-1 text-xs">Shortlist</Button>;
   const feedback = error ? <Notice tone="fail">{error}</Notice> : message && <Notice tone="pass">{message}. <Link href="/recruiter/shortlist" className="link">Open shortlist</Link></Notice>;
   return (
     <>
@@ -42,10 +42,10 @@ export default function Search() {
               <>
                 <p className="mb-3 text-muted">{d.total} candidate{d.total !== 1 && "s"}{d.total > d.items.length && `, first ${d.items.length} shown`}</p>
                 <ul className="grid gap-4 md:grid-cols-2">{d.items.map((c) => (
-                  <li key={c.candidate_id} className="card flex flex-col gap-3">
-                    <div className="flex items-start justify-between gap-2"><div><h2 className="text-base font-semibold"><button type="button" className="text-info hover:underline" onClick={() => { clear(); setMessage(undefined); setQuery({ candidate: c.candidate_id }, true); }}>{c.display_name}</button></h2><p className="text-muted">{c.branch}, CGPA {c.cgpa_band}</p></div>{action(c)}</div>
-                    <p>{c.skills.map((s) => s.skill).join(", ")}</p>
-                    <ul className="text-muted">{c.match_reasons.map((r) => <li key={r}>{r}</li>)}</ul>
+                  <li key={c.candidate_id} className="card flex flex-col gap-3 p-5">
+                    <div className="flex items-start justify-between gap-2"><div><h2 className="text-base font-semibold"><button type="button" className="text-info hover:text-brand hover:underline" onClick={() => { clear(); setMessage(undefined); setQuery({ candidate: c.candidate_id }, true); }}>{c.display_name}</button></h2><p className="mt-0.5 text-xs tabular-nums text-muted">{c.branch} · CGPA {c.cgpa_band}</p></div>{action(c)}</div>
+                    <div className="flex flex-wrap gap-1.5">{c.skills.map((s) => <span key={s.skill} className="tag-skill">{s.skill}</span>)}</div>
+                    <ul className="space-y-0.5 text-xs text-muted">{c.match_reasons.map((r) => <li key={r}>· {r}</li>)}</ul>
                   </li>
                 ))}</ul>
               </>

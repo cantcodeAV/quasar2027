@@ -3,22 +3,81 @@
 @tailwind utilities;
 
 @layer base {
-  html { color-scheme: dark; }
-  body { @apply bg-canvas font-sans text-sm text-ink antialiased; }
-  h1, h2, h3 { text-wrap: balance; }
-  :focus-visible { @apply outline outline-2 outline-offset-2 outline-info; }
-  button:not(:disabled), select, summary { cursor: pointer; }
-  dialog::backdrop { background: rgb(3 7 18 / 0.7); }
+  html {
+    color-scheme: light;
+    background-color: #F6F5F1;
+  }
+  body {
+    @apply bg-canvas font-sans text-sm text-ink antialiased;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+    letter-spacing: -0.015em;
+  }
+  code, pre, kbd, samp {
+    font-family: "Inter Variable", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-brand;
+  }
+  button:not(:disabled), select, summary {
+    cursor: pointer;
+  }
+  dialog::backdrop {
+    background: rgb(20 22 26 / 0.36);
+    backdrop-filter: blur(2px);
+  }
 }
+
 @layer components {
-  .btn { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60; }
-  .btn-primary { @apply btn bg-brand text-[#1C1206] hover:bg-[#FBB02D]; }
-  .btn-plain { @apply btn border border-edge text-ink hover:bg-line; }
-  .field { @apply min-h-10 w-full rounded-lg border border-edge bg-canvas px-3 py-2 text-ink placeholder:text-muted; }
-  .card { @apply rounded-xl border border-line bg-card p-6; }
-  .link { @apply text-info underline underline-offset-4 hover:text-ink; }
-  .chip { @apply inline-flex min-h-8 items-center gap-1.5 rounded-full border border-edge px-3 py-1 text-muted hover:text-ink aria-pressed:border-info aria-pressed:bg-info/10 aria-pressed:text-ink; }
+  .font-mono {
+    font-family: "Inter Variable", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+  }
+  .btn {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-55;
+  }
+  .btn-primary {
+    @apply btn bg-brand text-white hover:bg-brand-dark;
+  }
+  .btn-plain {
+    @apply btn border border-edge bg-card text-ink hover:bg-paper hover:border-ink/30;
+  }
+  .btn-quiet {
+    @apply btn border border-line bg-transparent text-muted hover:bg-paper hover:text-ink;
+  }
+  .field {
+    @apply min-h-10 w-full rounded-lg border border-edge bg-card px-3 py-2 text-ink placeholder:text-subtle transition-colors focus:border-brand focus:outline-none;
+  }
+  .card {
+    @apply rounded-xl border border-line bg-card p-6;
+  }
+  .link {
+    @apply font-medium text-info underline decoration-info/40 underline-offset-4 transition-colors hover:text-brand hover:decoration-brand;
+  }
+  .chip {
+    @apply inline-flex min-h-8 items-center gap-1.5 rounded-full border border-edge bg-card px-3 py-1 text-xs font-medium text-muted transition-colors hover:border-ink/30 hover:text-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-canvas;
+  }
+  .paper-dots {
+    background-image: radial-gradient(rgba(20, 22, 26, 0.09) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+  .tag-muted {
+    @apply inline-flex items-center rounded border border-line bg-paper px-1.5 py-0.5 text-xs font-medium text-muted;
+  }
+  .tag-skill {
+    @apply inline-flex items-center rounded-md border border-line bg-canvas px-2 py-0.5 text-xs font-medium text-ink;
+  }
+  .tag-tier {
+    @apply inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium;
+  }
 }
+
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
