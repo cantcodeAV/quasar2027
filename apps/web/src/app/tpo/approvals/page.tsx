@@ -4,7 +4,7 @@ import { Play } from "lucide-react";
 import { useState } from "react";
 import { Button, Card, EmptyState, Load, NoteDialog, Notice, PageHeader, StatusPill, Tabs } from "@/components/ui";
 import { request, type Schemas } from "@/lib/api";
-import { formatTime, words } from "@/lib/format";
+import { formatDate, formatTime, words } from "@/lib/format";
 import { useAction, useApi, useQuery } from "@/lib/hooks";
 
 type Decision = { path: string; decision: string; title: string; confirm: string };
@@ -14,27 +14,32 @@ const agents: [string, string][] = [
   ["build-playbooks", "Review recruiter feedback"],
 ];
 
+const labels: Record<string, string> = { cgpa: "CGPA", employee_id: "Employee ID", aishe_code: "AISHE code" };
+
 export default function Approvals() {
   const [query, setQuery] = useQuery({ tab: "proposals", show: "open" });
   const appeals = query.tab === "appeals";
+  const accounts = query.tab === "accounts";
+  const proposals = !appeals && !accounts;
   const open = query.show === "open";
-  const proposalState = useApi<Schemas["ProposalOut"][]>(appeals ? null : `/tpo/hitl?status=${open ? "PENDING" : "DECIDED"}`);
+  const proposalState = useApi<Schemas["ProposalOut"][]>(proposals ? `/tpo/hitl?status=${open ? "PENDING" : "DECIDED"}` : null);
   const appealState = useApi<Schemas["AppealOut"][]>(appeals ? `/tpo/appeals?status=${open ? "OPEN" : "DECIDED"}` : null);
-  const reload = appeals ? appealState.reload : proposalState.reload;
+  const accountState = useApi<Schemas["AccountRequestOut"][]>(accounts ? `/tpo/account-requests?status=${open ? "PENDING" : "DECIDED"}` : null);
+  const reload = accounts ? accountState.reload : appeals ? appealState.reload : proposalState.reload;
   const [asking, setAsking] = useState<Decision>();
   const [message, setMessage] = useState<string>();
   const decide = useAction();
   const agent = useAction();
   const ask = (decision: Decision) => { decide.clear(); setMessage(undefined); setAsking(decision); };
 
-  const activeCount = appeals ? appealState.data?.length : proposalState.data?.length;
+  const activeCount = accounts ? accountState.data?.length : appeals ? appealState.data?.length : proposalState.data?.length;
 
   return (
     <>
       <PageHeader
         eyebrow="Placement office · Human-in-the-loop"
         title="Approvals"
-        description="Agents and students can ask. Nothing changes until you decide."
+        description="Agents, students and newcomers can ask. Nothing changes until you decide."
       />
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-paper/60 p-3.5">
@@ -43,8 +48,9 @@ export default function Approvals() {
             label="Type"
             value={query.tab}
             options={[
-              ["proposals", `Agent proposals${!appeals && activeCount !== undefined ? ` (${activeCount})` : ""}`],
+              ["proposals", `Agent proposals${proposals && activeCount !== undefined ? ` (${activeCount})` : ""}`],
               ["appeals", `Student appeals${appeals && activeCount !== undefined ? ` (${activeCount})` : ""}`],
+              ["accounts", `New accounts${accounts && activeCount !== undefined ? ` (${activeCount})` : ""}`],
             ]}
             onChange={(tab) => setQuery({ tab })}
             className="mb-0"
@@ -58,7 +64,7 @@ export default function Approvals() {
             className="mb-0"
           />
         </div>
-        {!appeals && open && (
+        {proposals && open && (
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-medium text-muted">Run check:</span>
             {agents.map(([id, label]) => (
@@ -82,7 +88,43 @@ export default function Approvals() {
 
       {(message || agent.error) && <div className="mb-4"><Notice tone={agent.error ? "warn" : "pass"}>{agent.error ?? message}</Notice></div>}
 
-      {appeals ? (
+      {accounts ? (
+        <Load state={accountState}>
+          {(items) => items.length ? (
+            <div className="space-y-4">
+              {open && <Notice tone="warn">VeriPlace does not check these details itself. Confirm them with your own records or a phone call before you approve.</Notice>}
+              {items.map((r) => (
+                <Card key={r.id} title={`${r.full_name} · ${words(r.role)}`} aside={<StatusPill status={r.status} />}>
+                  <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+                    {[["email", r.email] as const, ...Object.entries(r.proof_json)].map(([key, value]) => (
+                      <div key={key} className="min-w-0">
+                        <dt className="text-xs text-muted">{labels[key] ?? words(key.toUpperCase())}</dt>
+                        <dd className="break-words text-ink">
+                          {/^https?:\/\//.test(String(value))
+                            ? <a href={String(value)} target="_blank" rel="noopener noreferrer nofollow" className="link">{String(value)}</a>
+                            : key === "date_of_birth" ? formatDate(String(value)) : String(value)}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <p className="mt-3 text-xs text-muted tabular-nums">Asked {formatTime(r.created_at)}</p>
+                  {r.reviewer_note && (
+                    <p className="mt-3 rounded-lg border border-line bg-canvas px-3 py-2 text-xs text-muted">
+                      <span className="font-semibold text-ink">Note:</span> {r.reviewer_note}
+                    </p>
+                  )}
+                  {r.status === "PENDING" && (
+                    <div className="mt-4 flex flex-wrap gap-2.5">
+                      <Button primary onClick={() => ask({ path: `/tpo/account-requests/${r.id}/decide`, decision: "APPROVED", title: `Give ${r.full_name} a ${words(r.role)} account?`, confirm: "Approve account" })}>Approve account</Button>
+                      <Button onClick={() => ask({ path: `/tpo/account-requests/${r.id}/decide`, decision: "REJECTED", title: `Refuse ${r.full_name}'s request? They will see your note.`, confirm: "Refuse request" })}>Refuse</Button>
+                    </div>
+                  )}
+                </Card>
+              ))}
+            </div>
+          ) : <EmptyState title={open ? "No account requests are waiting" : "No account requests decided yet"} art="check" />}
+        </Load>
+      ) : appeals ? (
         <Load state={appealState}>
           {(items) => items.length ? (
             <div className="space-y-4">

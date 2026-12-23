@@ -4,6 +4,94 @@
  */
 
 export interface paths {
+    "/api/v1/auth/colleges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Colleges */
+        get: operations["colleges_api_v1_auth_colleges_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Register
+         * @description Save a request. It gives no access until an officer of that college approves it.
+         */
+        post: operations["register_api_v1_auth_register_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Login */
+        post: operations["login_api_v1_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tpo/account-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Account Requests */
+        get: operations["account_requests_api_v1_tpo_account_requests_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tpo/account-requests/{request_id}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide Account */
+        post: operations["decide_account_api_v1_tpo_account_requests__request_id__decide_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/demo-login": {
         parameters: {
             query?: never;
@@ -859,6 +947,70 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AccountDecision */
+        AccountDecision: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "APPROVED" | "REJECTED";
+            /** Note */
+            note: string;
+        };
+        /**
+         * AccountRequestOut
+         * @description What an officer sees. It never includes the password hash.
+         */
+        AccountRequestOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Email */
+            email: string;
+            /** Full Name */
+            full_name: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "STUDENT" | "FACULTY" | "TPO_OFFICER" | "COLLEGE_ADMIN" | "RECRUITER";
+            /** Proof Json */
+            proof_json: {
+                [key: string]: unknown;
+            };
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "PENDING" | "APPROVED" | "REJECTED";
+            /** Reviewer Note */
+            reviewer_note: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Decided At */
+            decided_at: string | null;
+        };
+        /** AdminProof */
+        AdminProof: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            role: "COLLEGE_ADMIN";
+            /** Employee Id */
+            employee_id: string;
+            /** Designation */
+            designation: string;
+            /** Aishe Code */
+            aishe_code: string;
+            /** Authorisation Letter */
+            authorisation_letter: string;
+        };
         /** AgentRun */
         AgentRun: {
             /** Created */
@@ -1138,6 +1290,16 @@ export interface components {
             /** Marks */
             marks: number;
         };
+        /** CollegeOut */
+        CollegeOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+        };
         /** Commit */
         Commit: {
             /**
@@ -1239,6 +1401,8 @@ export interface components {
             pending_count: number;
             /** Open Appeals */
             open_appeals: number;
+            /** Account Requests */
+            account_requests: number;
             /** Drives */
             drives: components["schemas"]["DriveOut"][];
             /** Audit */
@@ -1448,6 +1612,28 @@ export interface components {
             /** Max */
             max: number;
         };
+        /** FacultyProof */
+        FacultyProof: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            role: "FACULTY";
+            /** Employee Id */
+            employee_id: string;
+            /**
+             * Department
+             * @enum {string}
+             */
+            department: "CSE" | "IT" | "EXTC" | "MECH" | "POLYTECHNIC";
+            /** Designation */
+            designation: string;
+            /**
+             * College Page
+             * Format: uri
+             */
+            college_page: string;
+        };
         /** FairnessOut */
         FairnessOut: {
             /**
@@ -1548,6 +1734,16 @@ export interface components {
             unit: string;
             /** Meaning */
             meaning: string;
+        };
+        /** LoginIn */
+        LoginIn: {
+            /** Email */
+            email: string;
+            /**
+             * Password
+             * Format: password
+             */
+            password: string;
         };
         /** MeOut */
         MeOut: {
@@ -1727,6 +1923,27 @@ export interface components {
              * @default 1.5
              */
             min_ctc_upgrade_multiplier: number;
+        };
+        /** OfficerProof */
+        OfficerProof: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            role: "TPO_OFFICER";
+            /** Employee Id */
+            employee_id: string;
+            /** Designation */
+            designation: string;
+            /** Appointment Letter */
+            appointment_letter: string;
+            /** Office Phone */
+            office_phone: string;
+            /**
+             * College Page
+             * Format: uri
+             */
+            college_page: string;
         };
         /** ParentalConsentIn */
         ParentalConsentIn: {
@@ -1968,6 +2185,47 @@ export interface components {
             /** Learning Path */
             learning_path: components["schemas"]["PathStep"][];
         };
+        /** RecruiterProof */
+        RecruiterProof: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            role: "RECRUITER";
+            /** Company Name */
+            company_name: string;
+            /** Designation */
+            designation: string;
+            /**
+             * Company Website
+             * Format: uri
+             */
+            company_website: string;
+            /**
+             * Profile Link
+             * Format: uri
+             */
+            profile_link: string;
+        };
+        /** RegisterIn */
+        RegisterIn: {
+            /**
+             * College Id
+             * Format: uuid
+             */
+            college_id: string;
+            /** Full Name */
+            full_name: string;
+            /** Email */
+            email: string;
+            /**
+             * Password
+             * Format: password
+             */
+            password: string;
+            /** Proof */
+            proof: components["schemas"]["StudentProof"] | components["schemas"]["FacultyProof"] | components["schemas"]["OfficerProof"] | components["schemas"]["AdminProof"] | components["schemas"]["RecruiterProof"];
+        };
         /** RuleIn */
         RuleIn: {
             /**
@@ -2196,6 +2454,42 @@ export interface components {
             /** Items */
             items: components["schemas"]["StudentRow"][];
         };
+        /** StudentProof */
+        StudentProof: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            role: "STUDENT";
+            /** Roll Number */
+            roll_number: string;
+            /**
+             * Branch
+             * @enum {string}
+             */
+            branch: "CSE" | "IT" | "EXTC" | "MECH" | "POLYTECHNIC";
+            /** Graduation Year */
+            graduation_year: number;
+            /**
+             * Date Of Birth
+             * Format: date
+             */
+            date_of_birth: string;
+            /** Cgpa */
+            cgpa: number;
+            /** Active Backlogs */
+            active_backlogs: number;
+            /**
+             * Gender
+             * @enum {string}
+             */
+            gender: "MALE" | "FEMALE" | "OTHER";
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "OPEN" | "OBC" | "SC" | "ST" | "EWS";
+        };
         /** StudentRow */
         StudentRow: {
             /**
@@ -2337,6 +2631,158 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    colleges_api_v1_auth_colleges_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollegeOut"][];
+                };
+            };
+        };
+    };
+    register_api_v1_auth_register_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    login_api_v1_auth_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    account_requests_api_v1_tpo_account_requests_get: {
+        parameters: {
+            query?: {
+                status?: "PENDING" | "DECIDED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountRequestOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_account_api_v1_tpo_account_requests__request_id__decide_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     demo_login_api_v1_auth_demo_login_post: {
         parameters: {
             query?: never;

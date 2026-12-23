@@ -5,6 +5,228 @@
   "version": "1.0.0"
  },
  "paths": {
+  "/api/v1/auth/colleges": {
+   "get": {
+    "tags": [
+     "accounts"
+    ],
+    "summary": "Colleges",
+    "operationId": "colleges_api_v1_auth_colleges_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/CollegeOut"
+         },
+         "type": "array",
+         "title": "Response Colleges Api V1 Auth Colleges Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/auth/register": {
+   "post": {
+    "tags": [
+     "accounts"
+    ],
+    "summary": "Register",
+    "description": "Save a request. It gives no access until an officer of that college approves it.",
+    "operationId": "register_api_v1_auth_register_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RegisterIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Message"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/auth/login": {
+   "post": {
+    "tags": [
+     "accounts"
+    ],
+    "summary": "Login",
+    "operationId": "login_api_v1_auth_login_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LoginIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TokenResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/tpo/account-requests": {
+   "get": {
+    "tags": [
+     "accounts"
+    ],
+    "summary": "Account Requests",
+    "operationId": "account_requests_api_v1_tpo_account_requests_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "PENDING",
+        "DECIDED"
+       ],
+       "type": "string",
+       "default": "PENDING",
+       "title": "Status"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/AccountRequestOut"
+         },
+         "title": "Response Account Requests Api V1 Tpo Account Requests Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/tpo/account-requests/{request_id}/decide": {
+   "post": {
+    "tags": [
+     "accounts"
+    ],
+    "summary": "Decide Account",
+    "operationId": "decide_account_api_v1_tpo_account_requests__request_id__decide_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "request_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Request Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AccountDecision"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Message"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/auth/demo-login": {
    "post": {
     "tags": [
@@ -2321,6 +2543,158 @@
  },
  "components": {
   "schemas": {
+   "AccountDecision": {
+    "properties": {
+     "decision": {
+      "type": "string",
+      "enum": [
+       "APPROVED",
+       "REJECTED"
+      ],
+      "title": "Decision"
+     },
+     "note": {
+      "type": "string",
+      "maxLength": 1000,
+      "minLength": 3,
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "decision",
+     "note"
+    ],
+    "title": "AccountDecision"
+   },
+   "AccountRequestOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "email": {
+      "type": "string",
+      "title": "Email"
+     },
+     "full_name": {
+      "type": "string",
+      "title": "Full Name"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "STUDENT",
+       "FACULTY",
+       "TPO_OFFICER",
+       "COLLEGE_ADMIN",
+       "RECRUITER"
+      ],
+      "title": "Role"
+     },
+     "proof_json": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Proof Json"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "PENDING",
+       "APPROVED",
+       "REJECTED"
+      ],
+      "title": "Status"
+     },
+     "reviewer_note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reviewer Note"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "decided_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decided At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "email",
+     "full_name",
+     "role",
+     "proof_json",
+     "status",
+     "reviewer_note",
+     "created_at",
+     "decided_at"
+    ],
+    "title": "AccountRequestOut",
+    "description": "What an officer sees. It never includes the password hash."
+   },
+   "AdminProof": {
+    "properties": {
+     "role": {
+      "type": "string",
+      "const": "COLLEGE_ADMIN",
+      "title": "Role"
+     },
+     "employee_id": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 2,
+      "pattern": "^[\\w ./-]+$",
+      "title": "Employee Id"
+     },
+     "designation": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Designation"
+     },
+     "aishe_code": {
+      "type": "string",
+      "pattern": "^[A-Za-z]-?[0-9]{3,6}$",
+      "title": "Aishe Code"
+     },
+     "authorisation_letter": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 2,
+      "pattern": "^[\\w ./-]+$",
+      "title": "Authorisation Letter"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "role",
+     "employee_id",
+     "designation",
+     "aishe_code",
+     "authorisation_letter"
+    ],
+    "title": "AdminProof"
+   },
    "AgentRun": {
     "properties": {
      "created": {
@@ -3057,6 +3431,25 @@
     ],
     "title": "CodingScore"
    },
+   "CollegeOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name"
+    ],
+    "title": "CollegeOut"
+   },
    "Commit": {
     "properties": {
      "timestamp": {
@@ -3305,6 +3698,10 @@
       "type": "integer",
       "title": "Open Appeals"
      },
+     "account_requests": {
+      "type": "integer",
+      "title": "Account Requests"
+     },
      "drives": {
       "items": {
        "$ref": "#/components/schemas/DriveOut"
@@ -3333,6 +3730,7 @@
      "pending",
      "pending_count",
      "open_appeals",
+     "account_requests",
      "drives",
      "audit"
     ],
@@ -3855,6 +4253,56 @@
     ],
     "title": "Factor"
    },
+   "FacultyProof": {
+    "properties": {
+     "role": {
+      "type": "string",
+      "const": "FACULTY",
+      "title": "Role"
+     },
+     "employee_id": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 2,
+      "pattern": "^[\\w ./-]+$",
+      "title": "Employee Id"
+     },
+     "department": {
+      "type": "string",
+      "enum": [
+       "CSE",
+       "IT",
+       "EXTC",
+       "MECH",
+       "POLYTECHNIC"
+      ],
+      "title": "Department"
+     },
+     "designation": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Designation"
+     },
+     "college_page": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 1,
+      "format": "uri",
+      "title": "College Page"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "role",
+     "employee_id",
+     "department",
+     "designation",
+     "college_page"
+    ],
+    "title": "FacultyProof"
+   },
    "FairnessOut": {
     "properties": {
      "status": {
@@ -4120,6 +4568,30 @@
      "meaning"
     ],
     "title": "Kpi"
+   },
+   "LoginIn": {
+    "properties": {
+     "email": {
+      "type": "string",
+      "maxLength": 254,
+      "pattern": "^[^@\\s]+@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)+$",
+      "title": "Email"
+     },
+     "password": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 1,
+      "format": "password",
+      "title": "Password",
+      "writeOnly": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "email",
+     "password"
+    ],
+    "title": "LoginIn"
    },
    "MeOut": {
     "properties": {
@@ -4574,6 +5046,58 @@
     },
     "type": "object",
     "title": "OfferPolicyIn"
+   },
+   "OfficerProof": {
+    "properties": {
+     "role": {
+      "type": "string",
+      "const": "TPO_OFFICER",
+      "title": "Role"
+     },
+     "employee_id": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 2,
+      "pattern": "^[\\w ./-]+$",
+      "title": "Employee Id"
+     },
+     "designation": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Designation"
+     },
+     "appointment_letter": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 2,
+      "pattern": "^[\\w ./-]+$",
+      "title": "Appointment Letter"
+     },
+     "office_phone": {
+      "type": "string",
+      "pattern": "^\\+?[0-9][0-9 -]{6,16}[0-9]$",
+      "title": "Office Phone"
+     },
+     "college_page": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 1,
+      "format": "uri",
+      "title": "College Page"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "role",
+     "employee_id",
+     "designation",
+     "appointment_letter",
+     "office_phone",
+     "college_page"
+    ],
+    "title": "OfficerProof"
    },
    "ParentalConsentIn": {
     "properties": {
@@ -5212,6 +5736,120 @@
      "learning_path"
     ],
     "title": "RecourseStep"
+   },
+   "RecruiterProof": {
+    "properties": {
+     "role": {
+      "type": "string",
+      "const": "RECRUITER",
+      "title": "Role"
+     },
+     "company_name": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Company Name"
+     },
+     "designation": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Designation"
+     },
+     "company_website": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 1,
+      "format": "uri",
+      "title": "Company Website"
+     },
+     "profile_link": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 1,
+      "format": "uri",
+      "title": "Profile Link"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "role",
+     "company_name",
+     "designation",
+     "company_website",
+     "profile_link"
+    ],
+    "title": "RecruiterProof"
+   },
+   "RegisterIn": {
+    "properties": {
+     "college_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "College Id"
+     },
+     "full_name": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 2,
+      "title": "Full Name"
+     },
+     "email": {
+      "type": "string",
+      "maxLength": 254,
+      "pattern": "^[^@\\s]+@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)+$",
+      "title": "Email"
+     },
+     "password": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 10,
+      "format": "password",
+      "title": "Password",
+      "writeOnly": true
+     },
+     "proof": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/StudentProof"
+       },
+       {
+        "$ref": "#/components/schemas/FacultyProof"
+       },
+       {
+        "$ref": "#/components/schemas/OfficerProof"
+       },
+       {
+        "$ref": "#/components/schemas/AdminProof"
+       },
+       {
+        "$ref": "#/components/schemas/RecruiterProof"
+       }
+      ],
+      "title": "Proof",
+      "discriminator": {
+       "propertyName": "role",
+       "mapping": {
+        "COLLEGE_ADMIN": "#/components/schemas/AdminProof",
+        "FACULTY": "#/components/schemas/FacultyProof",
+        "RECRUITER": "#/components/schemas/RecruiterProof",
+        "STUDENT": "#/components/schemas/StudentProof",
+        "TPO_OFFICER": "#/components/schemas/OfficerProof"
+       }
+      }
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "college_id",
+     "full_name",
+     "email",
+     "password",
+     "proof"
+    ],
+    "title": "RegisterIn"
    },
    "RuleIn": {
     "properties": {
@@ -5852,6 +6490,88 @@
      "items"
     ],
     "title": "StudentPage"
+   },
+   "StudentProof": {
+    "properties": {
+     "role": {
+      "type": "string",
+      "const": "STUDENT",
+      "title": "Role"
+     },
+     "roll_number": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 2,
+      "pattern": "^[\\w ./-]+$",
+      "title": "Roll Number"
+     },
+     "branch": {
+      "type": "string",
+      "enum": [
+       "CSE",
+       "IT",
+       "EXTC",
+       "MECH",
+       "POLYTECHNIC"
+      ],
+      "title": "Branch"
+     },
+     "graduation_year": {
+      "type": "integer",
+      "title": "Graduation Year"
+     },
+     "date_of_birth": {
+      "type": "string",
+      "format": "date",
+      "title": "Date Of Birth"
+     },
+     "cgpa": {
+      "type": "number",
+      "maximum": 10.0,
+      "minimum": 0.0,
+      "title": "Cgpa"
+     },
+     "active_backlogs": {
+      "type": "integer",
+      "maximum": 60.0,
+      "minimum": 0.0,
+      "title": "Active Backlogs"
+     },
+     "gender": {
+      "type": "string",
+      "enum": [
+       "MALE",
+       "FEMALE",
+       "OTHER"
+      ],
+      "title": "Gender"
+     },
+     "category": {
+      "type": "string",
+      "enum": [
+       "OPEN",
+       "OBC",
+       "SC",
+       "ST",
+       "EWS"
+      ],
+      "title": "Category"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "role",
+     "roll_number",
+     "branch",
+     "graduation_year",
+     "date_of_birth",
+     "cgpa",
+     "active_backlogs",
+     "gender",
+     "category"
+    ],
+    "title": "StudentProof"
    },
    "StudentRow": {
     "properties": {

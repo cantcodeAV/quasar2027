@@ -70,5 +70,6 @@ async def me(user: CurrentUser, session: SessionDep) -> MeOut:
         **UserOut.model_validate(user).model_dump(),
         college=tenant.name,
         company_name=user.company_name,
-        demo_mode=get_settings().demo_mode,
+        # Real accounts have a password and are not offered the demo role switcher.
+        demo_mode=get_settings().demo_mode and user.password_hash is None,
     )

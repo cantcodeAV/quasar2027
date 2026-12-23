@@ -17,7 +17,7 @@ export default function Landing() {
           <Logo />
           <div className="flex items-center gap-3">
             <a href="#how" className="hidden text-sm font-medium text-muted hover:text-ink sm:inline">How it works</a>
-            <Link href="/login" className="btn-plain">Sign in</Link>
+            <Link href="/login" className="btn-plain">Log in</Link>
           </div>
         </header>
 
@@ -36,7 +36,8 @@ export default function Landing() {
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link href="/login" className="btn-primary px-6">Try the demo</Link>
-                <a href="#how" className="btn-plain px-6">How it works</a>
+                <Link href="/signup" className="btn-plain px-6">Create account</Link>
+                <a href="#how" className="btn-quiet px-6">How it works</a>
               </div>
               <dl className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-line pt-6 text-xs">
                 <div><dt className="text-muted">Audit trail</dt><dd className="mt-1 font-semibold text-ink">SHA-256 linked</dd></div>

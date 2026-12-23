@@ -145,7 +145,7 @@ function Dashboard({ d }: { d: Schemas["DashboardOut"] }) {
         </Card>
 
         <Card
-          title={`Needs your decision (${d.pending_count + d.open_appeals})`}
+          title={`Needs your decision (${d.pending_count + d.open_appeals + d.account_requests})`}
           aside={<Link href="/tpo/approvals" className="link text-xs">Open queue</Link>}
           className="xl:col-span-4"
         >
@@ -155,7 +155,13 @@ function Dashboard({ d }: { d: Schemas["DashboardOut"] }) {
               <ArrowRight className="size-3.5" />
             </Link>
           )}
-          {!d.pending.length && !d.open_appeals ? (
+          {d.account_requests > 0 && (
+            <Link href="/tpo/approvals?tab=accounts" className="mb-3 flex items-center justify-between rounded-lg border border-warn/25 bg-warn-soft px-3 py-2 text-xs font-medium text-warn hover:border-warn/50">
+              <span>{d.account_requests} new account request{d.account_requests > 1 ? "s" : ""}</span>
+              <ArrowRight className="size-3.5" />
+            </Link>
+          )}
+          {!d.pending.length && !d.open_appeals && !d.account_requests ? (
             <EmptyState title="All caught up" art="check"><p>No agent proposals or appeals are waiting right now.</p></EmptyState>
           ) : (
             <ul className="divide-y divide-line">

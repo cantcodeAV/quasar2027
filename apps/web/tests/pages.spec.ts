@@ -1,7 +1,7 @@
 import { expect, signIn, test } from "./helpers";
 
 const portals: [RegExp, string[]][] = [
-  [/T&P officer/, ["/tpo", "/tpo/drives", "/tpo/drives?view=calendar", "/tpo/students", "/tpo/approvals", "/tpo/approvals?tab=appeals", "/tpo/audit", "/tpo/reports", "DRIVE"]],
+  [/T&P officer/, ["/tpo", "/tpo/drives", "/tpo/drives?view=calendar", "/tpo/students", "/tpo/approvals", "/tpo/approvals?tab=appeals", "/tpo/approvals?tab=accounts", "/tpo/audit", "/tpo/reports", "DRIVE"]],
   [/Student: Rahul/, ["/student", "/student/skills", "/student/drives", "/student/drives?tab=not-yet", "/student/verify", "/student/verify?skill=SQL", "/student/mock-drive", "/student/privacy"]],
   [/Recruiter/, ["/recruiter", "/recruiter/shortlist"]],
   [/Faculty mentor/, ["/faculty"]],
@@ -31,7 +31,7 @@ for (const [role, paths] of portals) {
 }
 
 test("landing and login fit at every width", async ({ page }) => {
-  for (const path of ["/", "/login"]) {
+  for (const path of ["/", "/login", "/signup"]) {
     for (const width of [1440, 768, 375]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(path);
@@ -69,7 +69,7 @@ test.describe("when things fail", () => {
       await expect(page.getByRole("button", { name: "Retry" })).toBeVisible();
     }
     await page.goto("http://localhost:3101/login");
-    await page.getByRole("button", { name: /T&P officer/ }).click();
+    await page.getByRole("button", { name: /^Continue as/ }).click();
     await expect(page.getByText("The VeriPlace server is not responding")).toBeVisible();
   });
 

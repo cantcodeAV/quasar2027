@@ -605,6 +605,41 @@ class Notification(TenantRow, Base):
     read_at: Mapped[datetime | None]
 
 
+# --- Added in migration 0003 for real accounts ---------------------------------------------------
+
+
+class AccountRequest(TenantRow, Base):
+    """Someone asking for an account. It gives no access until an officer approves it."""
+
+    __tablename__ = "account_requests"
+    __table_args__ = (
+        tenant_unique(),
+        tenant_fk("reviewer_user_id", "users"),
+        one_of("role", ("STUDENT", "FACULTY", "TPO_OFFICER", "COLLEGE_ADMIN", "RECRUITER")),
+        one_of("status", ("PENDING", "APPROVED", "REJECTED")),
+        CheckConstraint(
+            "status = 'PENDING' OR (reviewer_user_id IS NOT NULL AND decided_at IS NOT NULL)",
+            name="decision_has_human",
+        ),
+        Index(None, "tenant_id", "status"),
+        Index(
+            "uq_account_requests_pending_email", text("lower(email)"),
+            unique=True, postgresql_where=text("status = 'PENDING'"),
+        ),
+    )  # fmt: skip
+
+    email: Mapped[str]
+    full_name: Mapped[str]
+    role: Mapped[str]
+    password_hash: Mapped[str | None]
+    proof_json: Mapped[dict[str, Any]] = mapped_column(server_default=text("'{}'::jsonb"))
+    status: Mapped[str] = mapped_column(server_default="PENDING")
+    reviewer_user_id: Mapped[UUID | None]
+    reviewer_note: Mapped[str | None]
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    decided_at: Mapped[datetime | None]
+
+
 class AuditLog(Base):
     __tablename__ = "audit_log"
     __table_args__ = (

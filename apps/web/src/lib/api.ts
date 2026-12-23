@@ -15,8 +15,9 @@ function messageFrom(detail: unknown): string {
   if (typeof detail === "string") return detail;
   const first = Array.isArray(detail) ? detail[0] : null; // FastAPI validation errors
   if (first && typeof first.msg === "string") {
-    const field = String(first.loc?.at(-1) ?? "").replaceAll("_", " ");
-    return `${field ? `${field}: ` : ""}${first.msg}`;
+    const last = first.loc?.at(-1);
+    const field = last === "body" ? "" : String(last ?? "").replaceAll("_", " "); // "body" is the whole form
+    return `${field ? `${field}: ` : ""}${first.msg.replace(/^Value error, /, "")}`;
   }
   return "Something went wrong on the server";
 }

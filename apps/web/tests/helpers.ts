@@ -22,6 +22,7 @@ export { expect };
 
 export async function signIn(page: Page, role: RegExp) {
   await page.goto("/login");
-  await page.getByRole("button", { name: role }).click();
+  await page.getByRole("listitem").getByRole("button", { name: role }).click();
+  await page.getByRole("button", { name: /^Continue as/ }).click();
   await page.waitForURL((url) => url.pathname !== "/login");
 }

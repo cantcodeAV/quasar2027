@@ -74,6 +74,22 @@ Figures are for freshly loaded data.
 5. **Faculty mentor.** First send work as Rahul from Verify a skill, CAD Modelling. Then co-sign it here.
 6. **Admin of another college.** None of the first college's records are visible.
 
+## Accounts
+
+The login page has three ways in: log in, create an account, or enter as a demo role. A new account is a request.
+Each role gives different proof, and an officer of the chosen college decides under Approvals, New accounts.
+
+| Role | Proof asked for |
+| :--- | :--- |
+| Student | Roll number, branch, graduation year, date of birth, CGPA, backlogs, gender, category |
+| T&P officer | Employee ID, designation, appointment letter number, office phone, college page |
+| Faculty mentor | Employee ID, department, designation, college page |
+| Recruiter | Company name, job title, company website (must match the email address), professional profile |
+| College admin | Employee ID, designation, AISHE code, authorisation letter number |
+
+Everyone except students needs a college or company email address. To try it, create an account for VPPCOE & VA, enter as
+the demo T&P officer, approve it, then log in.
+
 ## Checks
 
 | Command | What it covers |
@@ -103,5 +119,8 @@ Without `make`, run the commands listed in `Makefile`.
 - GitHub import, automatic renewal from new commits, and the 15-minute baseline diagnostic are not built.
 - Redis is started but not used yet.
 - The audit chain shows edits to individual entries. Someone with full database control could rebuild the whole chain.
-- Demo sign-in has no passwords. Set `DEMO_MODE=false` anywhere real; a real sign-in still has to be added.
+- Demo sign-in has no passwords, so while it is on anyone can enter as the demo officer and approve accounts.
+  Set `DEMO_MODE=false` anywhere real.
+- No email is sent: addresses are not confirmed, and there is no password reset. VeriPlace does not check proof itself;
+  the officer must. A new college's first officer has to be added to the database by hand.
 - Designed for the DPDP Act 2023 and Rules 2025, but not certified. Get legal review before real use.

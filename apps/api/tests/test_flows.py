@@ -33,6 +33,7 @@ async def test_every_route_checks_the_role(login):
         f"/tpo/students/{uid('A', 'student', 1)}": {"officer"},
         "/tpo/hitl": {"officer"},
         "/tpo/appeals": {"officer"},
+        "/tpo/account-requests": {"officer"},
         "/tpo/audit": {"officer"},
         "/tpo/audit/verify": {"officer"},
         "/exports/naac-nirf": {"officer"},
@@ -54,7 +55,10 @@ async def test_every_api_route_needs_a_login():
 
     from app.main import app
 
-    public = {"/health", "/api/v1/auth/demo-login", "/api/v1/credentials/verify"}
+    public = {
+        "/health", "/api/v1/auth/demo-login", "/api/v1/auth/login", "/api/v1/auth/register",
+        "/api/v1/auth/colleges", "/api/v1/credentials/verify",
+    }  # fmt: skip
     spec = app.openapi()["paths"]
     async with AsyncClient(transport=ASGITransport(app), base_url="http://test") as client:
         for path, methods in spec.items():
@@ -63,7 +67,8 @@ async def test_every_api_route_needs_a_login():
             for method in methods:
                 url = path.replace("{scope}", "MOCK_ANALYTICS")
                 for name in ("drive_id", "challenge_id", "attempt_id", "student_id",
-                             "credential_id", "proposal_id", "appeal_id"):  # fmt: skip
+                             "credential_id", "proposal_id", "appeal_id",
+                             "request_id"):  # fmt: skip
                     url = url.replace(f"{{{name}}}", str(uid("x")))
                 response = await client.request(method, url, json={})
                 assert response.status_code == 401, (method, path, response.status_code)

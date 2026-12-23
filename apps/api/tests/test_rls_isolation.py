@@ -56,7 +56,7 @@ async def test_every_tenant_table_has_forced_rls_and_a_policy(admin):
         )
     )
     assert set(rows.scalars()) == expected
-    assert len(expected) == 23
+    assert len(expected) == 24
 
 
 async def test_no_tenant_context_returns_no_rows():

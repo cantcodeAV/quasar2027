@@ -217,7 +217,7 @@ export function Logo() {
 function TpoBadgeLoader({ onCount }: { onCount: (n: number) => void }) {
   const dash = useApi<Schemas["DashboardOut"]>("/tpo/dashboard");
   useEffect(() => {
-    if (dash.data) onCount(dash.data.pending_count + dash.data.open_appeals);
+    if (dash.data) onCount(dash.data.pending_count + dash.data.open_appeals + dash.data.account_requests);
   }, [dash.data, onCount]);
   return null;
 }

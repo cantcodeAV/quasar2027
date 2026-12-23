@@ -11,6 +11,23 @@ export const personas: { id: Persona; name: string; about: string; home: string 
   { id: "TENANT_B_ADMIN", name: "Admin of another college", about: "Confirm that none of the first college's data is visible.", home: "/tpo" },
 ];
 
+/** Where each kind of account starts. */
+export const homes: Record<string, string> = {
+  STUDENT: "/student", TPO_OFFICER: "/tpo", COLLEGE_ADMIN: "/tpo", RECRUITER: "/recruiter", FACULTY: "/faculty",
+};
+
+export async function logIn(email: string, password: string): Promise<Schemas["UserOut"]> {
+  const response = await fetch("/api/session", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  const data = await response.json().catch(() => null);
+  if (response.ok) return data.user;
+  // Not an ApiError: a wrong password must not count as an expired session, which would redirect.
+  throw new Error(typeof data?.detail === "string" ? data.detail : "Check your email and password");
+}
+
 export async function signIn(persona: Persona): Promise<void> {
   const response = await fetch("/api/session", {
     method: "POST",

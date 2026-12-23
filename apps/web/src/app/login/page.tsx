@@ -3,11 +3,11 @@
 import { ArrowRight, BookOpen, GraduationCap, Search, Shield, ShieldCheck, UserCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState, type ComponentType } from "react";
+import { Suspense, useState, type ComponentType, type FormEvent } from "react";
 import { Logo } from "@/components/app-shell";
-import { FormError, Spinner } from "@/components/ui";
+import { Button, Field, FormError, Spinner } from "@/components/ui";
 import { useAction } from "@/lib/hooks";
-import { personas, signIn } from "@/lib/session";
+import { homes, logIn, personas, signIn } from "@/lib/session";
 
 const roleIcons: Record<string, ComponentType<{ className?: string; "aria-hidden"?: boolean }>> = {
   tpo: ShieldCheck,
@@ -17,6 +17,36 @@ const roleIcons: Record<string, ComponentType<{ className?: string; "aria-hidden
   faculty: BookOpen,
   college_b: UserCheck,
 };
+
+function LogIn() {
+  const router = useRouter();
+  const next = useSearchParams().get("next");
+  const { busy, error, run } = useAction();
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    void run(async () => {
+      const user = await logIn(String(data.get("email")), String(data.get("password")));
+      const home = homes[user.role] ?? "/";
+      router.push(next && (next === home || next.startsWith(`${home}/`)) ? next : home);
+    });
+  };
+  return (
+    <form onSubmit={submit} className="mt-6">
+      <Field label="Email">
+        {(id) => <input id={id} name="email" type="email" required maxLength={254} autoComplete="username" className="field" />}
+      </Field>
+      <Field label="Password">
+        {(id) => <input id={id} name="password" type="password" required maxLength={128} autoComplete="current-password" className="field" />}
+      </Field>
+      <FormError message={error} />
+      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+        <Button primary busy={busy} type="submit" className="py-2.5">Log in</Button>
+        <Link href="/signup" className="btn-plain py-2.5">Create account</Link>
+      </div>
+    </form>
+  );
+}
 
 function Roles() {
   const router = useRouter();
@@ -116,7 +146,7 @@ export default function Login() {
         </div>
 
         <p className="text-center text-xs text-subtle">
-          All people, scores, and outcomes in this workspace are synthetic.
+          All people, scores, and outcomes in the demo are synthetic.
         </p>
       </aside>
 
@@ -125,8 +155,11 @@ export default function Login() {
         <div className="mx-auto w-full max-w-md">
           <Link href="/" className="inline-block"><Logo /></Link>
           <h1 className="mt-8 text-2xl font-semibold tracking-tight text-ink">Enter VeriPlace</h1>
+          <p className="mt-1 text-sm text-muted">Log in to your account, or create one.</p>
+          <Suspense><LogIn /></Suspense>
+          <h2 className="mt-9 border-t border-line pt-7 text-lg font-semibold tracking-tight text-ink">Explore the demo</h2>
           <p className="mt-1 text-sm text-muted">
-            Choose a demo role to explore the placement ledger. You can switch role any time from the profile menu.
+            No account needed. Choose a demo role to explore the placement ledger. You can switch role any time from the profile menu.
           </p>
           <Suspense><Roles /></Suspense>
         </div>

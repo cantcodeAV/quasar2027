@@ -125,6 +125,12 @@
       "namedRegex": "^/recruiter/shortlist(?:/)?$"
     },
     {
+      "page": "/signup",
+      "regex": "^/signup(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/signup(?:/)?$"
+    },
+    {
       "page": "/student",
       "regex": "^/student(?:/)?$",
       "routeKeys": {},

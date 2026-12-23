@@ -1,15 +1,17 @@
 import { cookies } from "next/headers";
 import { API_URL, COOKIE, isCrossSite, unreachable } from "@/lib/server";
 
-/** Sign in. The token goes into an httpOnly cookie and is never shown to browser code. */
+/** Sign in with a password or as a demo role. The token goes into an httpOnly cookie and is never shown to browser code. */
 export async function POST(request: Request) {
   if (isCrossSite(request)) return new Response(null, { status: 403 });
+  const body: unknown = await request.json().catch(() => null);
+  const demo = typeof body === "object" && body !== null && "persona" in body;
   let upstream: Response;
   try {
-    upstream = await fetch(`${API_URL}/auth/demo-login`, {
+    upstream = await fetch(`${API_URL}/auth/${demo ? "demo-login" : "login"}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: await request.text(),
+      body: JSON.stringify(body),
       cache: "no-store",
     });
   } catch {

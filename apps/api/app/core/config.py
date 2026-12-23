@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     jwt_secret: str = DEV_JWT_SECRET
     demo_mode: bool = False
     demo_token_minutes: int = 60
+    session_minutes: int = 480  # for people who log in with a password
     # "docker" isolates untrusted code. "local_isolated" is not real isolation, so it only runs
     # the built-in reference answers and refuses everything else.
     sandbox_mode: Literal["docker", "local_isolated"] = "docker"

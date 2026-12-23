@@ -549,6 +549,7 @@ class DashboardOut(BaseModel):
     pending: list[ProposalOut]
     pending_count: int
     open_appeals: int
+    account_requests: int
     drives: list[DriveOut]
     audit: list[AuditOut]
 

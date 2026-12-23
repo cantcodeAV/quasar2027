@@ -170,7 +170,8 @@ test.describe("signed out", () => {
   test("goes to login and comes back to the same page", async ({ page }) => {
     await page.goto("/tpo/audit");
     await page.waitForURL("**/login?next=%2Ftpo%2Faudit");
-    await page.getByRole("button", { name: /T&P officer/ }).click();
+    await page.getByRole("listitem").getByRole("button", { name: /T&P officer/ }).click();
+    await page.getByRole("button", { name: /^Continue as/ }).click();
     await page.waitForURL("**/tpo/audit");
   });
 });

@@ -16,6 +16,7 @@ from app.engines.kpis import six_kpis, workshop_trends
 from app.engines.notify import notify
 from app.engines.profile import build_profile, outcomes
 from app.models import (
+    AccountRequest,
     AuditLog,
     CompanyPlaybook,
     ConsentRecord,
@@ -137,6 +138,9 @@ async def dashboard(officer: Officer, session: SessionDep) -> DashboardOut:
             select(func.count())
             .select_from(EligibilityAppeal)
             .where(EligibilityAppeal.status == "OPEN")
+        ),
+        account_requests=await count(
+            select(func.count()).where(AccountRequest.status == "PENDING")
         ),
         drives=list(
             await session.scalars(select(Drive).where(upcoming).order_by(Drive.drive_date).limit(5))
